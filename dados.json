@@ -2,7 +2,14 @@
  "org": "",
  "logo": "",
  "capa": "",
- "destaques": [],
+ "destaques": [
+  {
+   "id": "xmy3ndym3",
+   "titulo": "PRESEASON: SNOWDOWN 2026",
+   "texto": "O torneio de final de ano mais esperado de dezembro, vai acontecer no dia 30 de Dezembro no tiktok oficial da Portugal Challenges Series",
+   "imagem": "imagens/my3ne5iv.png"
+  }
+ ],
  "torneios": [
   {
    "id": "xmy3mnhbf",
