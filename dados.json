@@ -1,4 +1,7 @@
 {
+ "org": "",
+ "logo": "",
+ "capa": "",
  "destaques": [],
  "torneios": [
   {
@@ -12,16 +15,13 @@
    "forma": "estrela",
    "cor": "#b0f6fa",
    "lado": "#6ce7f9",
-   "banner": "",
-   "chaveiro": ""
+   "banner": "imagens/my3n9qfk.png",
+   "chaveiro": "imagens/my3n9ugf.png"
   }
  ],
  "campeoes": [],
  "equipas": [],
  "jogadores": [],
  "podios": [],
- "transferencias": [],
- "org": "",
- "logo": "",
- "capa": ""
+ "transferencias": []
 }
