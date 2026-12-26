@@ -2,6 +2,7 @@
  "org": "PORTUGAL CHALLENGES SERIES",
  "logo": "imagens/my3nfqag.png",
  "capa": "",
+ "logosJogos": {},
  "destaques": [
   {
    "id": "xmy3ndym3",
@@ -10,13 +11,15 @@
    "imagem": "imagens/my3ne5iv.png"
   }
  ],
+ "clubes": [],
+ "qualificados": [],
  "torneios": [
   {
    "id": "xmy3mnhbf",
    "nome": "PRESEASON: SNOWDOWN",
    "jogo": "Brawl Stars",
    "inicio": "2026-12-30",
-   "fim": "",
+   "fim": "2026-12-30",
    "premio": "???€",
    "sigla": "PCBS SNOWDOWN",
    "forma": "estrela",
