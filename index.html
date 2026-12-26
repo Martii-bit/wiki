@@ -44,14 +44,17 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;padding:12px 14px;fo
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
 .lugar{padding:2px 9px;border-radius:6px;color:#2b2100;font-weight:600}.l1{background:#f4c33f}.l2{background:#c4ccd8}.l3{background:#d99a66}
 .estante{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px 0}.nicho{text-align:center;padding:0 12px;min-width:0;overflow-wrap:anywhere}.nicho .rail{border-top:18px solid #8a5a32;border-radius:0;box-shadow:inset 0 14px 14px -10px #0008;margin:0 -12px 8px}.nicho ul{list-style:none;padding:8px 0;line-height:2}
+.equipas{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-items:start}.eq{border:1px solid var(--line);border-radius:8px;overflow:hidden;overflow-wrap:anywhere}.eq header{display:flex;gap:8px;align-items:center;padding:8px}.eq header strong{margin-right:auto;min-width:0}.ok{font-size:.75rem;border:1px solid var(--line);border-radius:5px;padding:0 6px}.razao{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--line);padding:5px 8px;font-size:.85rem}.eq ul{list-style:none;padding:0}.eq li{padding:6px 10px;border-top:1px solid var(--line)}
+.lc{width:36px;height:36px;object-fit:contain;vertical-align:middle;flex:none}.band{width:22px;vertical-align:middle}.largo{grid-column:1/-1}.jog{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.jog input{flex:1 1 160px;min-width:0}
+.escolher nav{display:none}.escolha{min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;text-align:center}.escolha>div{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}.escolha button{width:240px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-width:2px;border-radius:16px;font:700 1.4rem 'Chakra Petch'}.escolha button:hover{border-color:#f4c33f}.escolha img{width:160px;height:130px;object-fit:contain}
 :focus-visible{outline:3px solid #f4c33f}
 </style></head><body>
-<nav><a class="brand" href="#inicio"></a><a href="#torneios">Torneios</a><a href="#chaveiros">Porta-chaves</a><a href="#campeoes">Campeões</a><a href="#transferencias">Transferências</a><a href="#equipas">Equipas</a><a href="#jogadores">Jogadores</a><a href="#admin">Admin</a></nav>
+<nav><a class="brand" href="#inicio"></a><a href="#torneios">Torneios</a><a href="#chaveiros">Porta-chaves</a><a href="#leaderboard">Leaderboard</a><a href="#campeoes">Campeões</a><a href="#transferencias">Transferências</a><a href="#equipas">Equipas</a><a href="#jogadores">Jogadores</a><button type="button" id="mudar">Mudar de jogo</button><a href="#admin">Admin</a></nav>
 <main></main>
 <script>
 const JOGOS=['Brawl Stars','Valorant','Fortnite'];
 const S={hex:'polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)',escudo:'polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)',estrela:'polygon(50% 0,66% 28%,100% 35%,78% 63%,82% 100%,50% 86%,18% 100%,22% 63%,0 35%,34% 28%)',circulo:'circle(45% at 50% 50%)'};
-const vazio=()=>({org:'',logo:'',capa:'',destaques:[],torneios:[],campeoes:[],equipas:[],jogadores:[],podios:[],transferencias:[]});
+const vazio=()=>({org:'',logo:'',capa:'',logosJogos:{},destaques:[],clubes:[],qualificados:[],torneios:[],campeoes:[],equipas:[],jogadores:[],podios:[],transferencias:[]});
 let D=vazio(),salvo=vazio(),V,estado='load',sujo=false,semFundo=true,aberta='torneios',live=[];
 const M=document.querySelector('main');
 const esc=v=>v.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -70,7 +73,8 @@ function torneiosPor(f,lista=V.torneios){const a=lista.filter(t=>fase(t)===f).so
 return grelha(a.map(t=>`<a class="card" href="#torneio-${t.id}">${foto(t.banner,t.nome)}<div><span class="selo ${f==='vivo'?'vivo':''}">${f==='vivo'?'A decorrer':dia(t.inicio)}</span><strong>${t.nome||'Sem nome'}</strong><span>${[t.jogo,t.premio].filter(Boolean).join(', ')}</span></div></a>`),'Não há torneios aqui.')}
 const tres=l=>box('A decorrer',torneiosPor('vivo',l))+box('Próximos',torneiosPor('vem',l))+box('Terminados',torneiosPor('fim',l));
 const campeoes=()=>grelha(V.campeoes.map(c=>`<div class="card">${foto(c.imagem,c.nome)}<div><strong>${c.nome}</strong><span>${c.titulo}</span><span>${c.ano}</span></div></div>`),'Ainda não há campeões.');
-const equipa=id=>achar('equipas',id)?`<a href="#equipa-${id}">${achar('equipas',id).nome}</a>`:id==='retirado'?'Retirado':'Sem equipa';
+const outra=id=>(V.todasEquipas||V.equipas).find(e=>e.id===id);
+const equipa=id=>outra(id)?`<a href="#equipa-${id}">${outra(id).nome}</a>`:id==='retirado'?'Retirado':'Sem equipa';
 function transf(){return V.transferencias.length?[...V.transferencias].sort((a,b)=>b.data.localeCompare(a.data)).map(t=>{const j=achar('jogadores',t.jogador);return `<div class="linha"><b>${j?`<a href="#jogador-${j.id}">${j.nick}</a>`:'Jogador'}</b><span>${equipa(t.de)} → ${equipa(t.para)}</span><span>${dia(t.data)}</span></div>`}).join(''):nada('Ainda não há transferências.')}
 const cj=j=>card('jogador-'+j.id,j.foto,j.nick,achar('equipas',j.equipa)?.nome);
 const ce=e=>card('equipa-'+e.id,e.logo,e.nome,e.jogo,'logo');
@@ -88,8 +92,8 @@ if(tipo==='jogador'&&(o=achar('jogadores',id)))return pagJogador(o);
 if(tipo==='equipa'&&(o=achar('equipas',id))){const m=V.jogadores.filter(j=>j.equipa===id),best={};V.podios.forEach(p=>{if(m.some(j=>j.id===p.jogador)&&(!best[p.torneio]||p.lugar<best[p.torneio].lugar))best[p.torneio]=p});
 return `<h1>${o.nome}</h1><p>${o.jogo}</p>`+box('Porta-chaves da equipa',rail(Object.values(best)))+box('Plantel',grelha(m.map(cj),'Sem jogadores.'))}
 if(tipo==='torneio'&&(o=achar('torneios',id))){const p=V.podios.filter(p=>p.torneio===id).sort((a,b)=>a.lugar-b.lugar);
-return `${capa(o.banner,o.nome)}<p>${[o.jogo,dia(o.inicio),o.premio].filter(Boolean).join(', ')}</p><br>`+box('Porta-chaves do campeão',`<div class="rail">${chaveiro(o,1)}</div>`,'ouro')+box('Classificação',p.length?p.map(x=>{const j=achar('jogadores',x.jogador);return `<a class="linha" href="#jogador-${x.jogador}"><b>${x.lugar}.º ${j?j.nick:''}</b></a>`}).join(''):nada('Ainda sem resultados.'))}
-const paginas={chaveiros:prateleira,torneios:()=>`<h1>Torneios</h1>${tres()}`,campeoes:()=>box('Campeões',campeoes(),'ouro'),transferencias:()=>box('Transferências',transf()),equipas:()=>box('Equipas',grelha(V.equipas.map(ce),'Ainda não há equipas.')),jogadores:()=>box('Jogadores',grelha(V.jogadores.map(cj),'Ainda não há jogadores.'))};
+return `${capa(o.banner,o.nome)}<p>${[o.jogo,dia(o.inicio),o.premio].filter(Boolean).join(', ')}</p><br>`+box('Equipas qualificadas',qualificadas(id))+box('Porta-chaves do campeão',`<div class="rail">${chaveiro(o,1)}</div>`,'ouro')+box('Classificação',p.length?p.map(x=>{const j=achar('jogadores',x.jogador);return `<a class="linha" href="#jogador-${x.jogador}"><b>${x.lugar}.º ${j?j.nick:''}</b></a>`}).join(''):nada('Ainda sem resultados.'))}
+const paginas={leaderboard,chaveiros:prateleira,torneios:()=>`<h1>Torneios</h1>${tres()}`,campeoes:()=>box('Campeões',campeoes(),'ouro'),transferencias:()=>box('Transferências',transf()),equipas:()=>box('Equipas',grelha(V.equipas.map(ce),'Ainda não há equipas.')),jogadores:()=>box('Jogadores',grelha(V.jogadores.map(cj),'Ainda não há jogadores.'))};
 return (paginas[h]||inicio)()}
 function tabela(c,l,t){return l.length?`<div class="tw"><table><tr>${c.map(x=>`<th>${x}</th>`).join('')}</tr>${l.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`:nada(t)}
 function pagJogador(j){const eq=achar('equipas',j.equipa),ps=V.podios.filter(p=>p.jogador===j.id&&achar('torneios',p.torneio)).map(p=>({...p,t:achar('torneios',p.torneio)})).sort((a,b)=>(b.t.inicio||'').localeCompare(a.t.inicio||''));
@@ -101,10 +105,41 @@ const intro=j.bio||`${j.nick}${j.nome?` (${j.nome})`:''} é um jogador${eq?` da 
 return `<h1>${j.nick}</h1><div class="pag"><div>${box('Porta-chaves',rail(ps))}${box('Biografia',`<p class="in" style="white-space:pre-line">${intro}</p>`)}${box('Conquistas',tabela(['Data','Lugar','Torneio','Prémio do torneio'],ps.map(p=>[dia(p.t.inicio),`<span class="lugar l${+p.lugar||1}">${+p.lugar||1}.º</span>`,`<a href="#torneio-${p.t.id}">${p.t.nome}</a>`,p.t.premio||'—']),'Ainda sem conquistas.'))}${box('Histórico de equipas',tabela(['Data','De','Para'],hist.map(t=>[dia(t.data),equipa(t.de),equipa(t.para)]),'Sem transferências registadas.'))}</div>
 <aside>${box(j.nick,foto(j.foto,j.nick)+`<h3>Informação</h3><dl>${dados.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${redes?`<h3>Ligações</h3><div class="redes">${redes}</div>`:''}`)}</aside></div>`}
 function prateleira(){return `<h1>Prateleira de porta-chaves</h1>`+(V.torneios.length?`<div class="estante">${V.torneios.map(t=>{const donos=V.podios.filter(p=>p.torneio===t.id).sort((a,b)=>a.lugar-b.lugar).map(p=>{const j=achar('jogadores',p.jogador);return j?`<li><span class="lugar l${+p.lugar||1}">${+p.lugar||1}.º</span> <a href="#jogador-${j.id}">${j.nick}</a>, ${equipa(j.equipa)}</li>`:''}).join('');return `<div class="nicho"><div class="rail">${chaveiro(t,1)}</div><h3><a href="#torneio-${t.id}">${t.nome}</a></h3><ul>${donos||'<li class="vazio">Ainda ninguém o tem.</li>'}</ul></div>`}).join('')}</div>`:nada('Ainda não há porta-chaves. Cria um torneio no Admin.'))}
+const PAISES='AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW'.split(' ');
+const regioes=new Intl.DisplayNames(['pt-PT'],{type:'region'});
+const bandeira=c=>PAISES.includes(c)?`<img class="band" src="https://flagcdn.com/w40/${c.toLowerCase()}.png" alt="${regioes.of(c)}" title="${regioes.of(c)}">`:'';
+const logoClube=c=>url(c.logo)?`<img class="lc" src="${c.logo}" alt="">`:'';
+function qualificadas(id){const q=V.qualificados.filter(q=>q.torneio===id&&achar('clubes',q.clube));return q.length?`<div class="equipas in">${q.map(q=>{const c=achar('clubes',q.clube);return `<article class="eq"><header>${logoClube(c)}<strong>${c.nome}</strong><span class="ok">Qualificada</span></header>${q.razao||q.lugar?`<p class="razao"><span>${q.razao||''}</span>${q.lugar?`<b class="lugar l1">${q.lugar}</b>`:''}</p>`:''}<ul>${(Array.isArray(c.jogadores)?c.jogadores:[]).map(j=>`<li>${bandeira(j.pais)} ${j.nome}</li>`).join('')}</ul></article>`}).join('')}</div>`:nada('Ainda não há equipas qualificadas.')}
+function leaderboard(){return '<h1>Leaderboard</h1><div class="cols">'+[['Brawl Stars','ptsBrawl'],['Valorant','ptsValorant']].filter(x=>x[0]===atual).map(([jogo,k])=>{const l=V.clubes.filter(c=>c[k]!==''&&c[k]!=null).sort((a,b)=>b[k]-a[k]);return `<div>${box(jogo,l.length?`<div class="tw"><table><tr><th>#</th><th>Equipa</th><th>Pontos</th></tr>${l.map(c=>{const n=l.findIndex(x=>+x[k]===+c[k])+1;return `<tr><td><span class="${n<4?'lugar l'+n:''}">${n}</span></td><td>${logoClube(c)} ${c.nome}</td><td><b>${+c[k]||0}</b></td></tr>`}).join('')}</table></div>`:nada('Ainda não há pontos.'))}</div>`}).join('')+'</div>'}
 function render(){V=JSON.parse(JSON.stringify(D),(k,v)=>typeof v==='string'?(previas[v]||esc(v)):v);const h=location.hash.slice(1);
 document.querySelector('.brand').innerHTML=url(V.logo)?`<img src="${V.logo}" alt="${V.org||'Início'}">`:(V.org||'Início');
 document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(h||'inicio')&&!a.className?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-if(h==='admin')return admin();M.innerHTML=estado==='load'?'<p>A carregar…</p>':pagina(h);setup()}
+document.body.classList.remove('escolher');
+if(h==='admin')return admin();
+if(estado==='load'){M.innerHTML='<p>A carregar…</p>';return}
+const g=jogoDe(h)||atual;
+if(!JOGOS.includes(g)){document.body.classList.add('escolher');live=[];return escolha()}
+escolherJogo(g);filtrar(g);
+document.querySelector('nav a[href="#leaderboard"]').hidden=g==='Fortnite';
+document.querySelector('#mudar').textContent=g+' (mudar)';
+M.innerHTML=pagina(h);setup()}
+let atual='';try{atual=sessionStorage.getItem('jogo')||''}catch(e){}
+function escolherJogo(g){atual=g;try{sessionStorage.setItem('jogo',g)}catch(e){}}
+function jogoDe(h){const i=h.indexOf('-'),t=h.slice(0,i),id=h.slice(i+1);
+if(t==='torneio')return achar('torneios',id)?.jogo;
+if(t==='equipa')return achar('equipas',id)?.jogo;
+if(t==='jogador')return achar('equipas',achar('jogadores',id)?.equipa)?.jogo}
+function filtrar(g){const meu=x=>!x.jogo||x.jogo===g;
+V.torneios=V.torneios.filter(t=>t.jogo===g);const ts=new Set(V.torneios.map(t=>t.id));
+V.podios=V.podios.filter(p=>ts.has(p.torneio));V.qualificados=V.qualificados.filter(q=>ts.has(q.torneio));
+const todas=V.equipas;V.jogadores=V.jogadores.filter(j=>{const e=todas.find(e=>e.id===j.equipa);return e?.jogo===g||V.podios.some(p=>p.jogador===j.id)});
+const js=new Set(V.jogadores.map(j=>j.id));V.transferencias=V.transferencias.filter(t=>js.has(t.jogador)||[t.de,t.para].some(id=>todas.some(e=>e.id===id&&e.jogo===g)));
+const pts={'Brawl Stars':'ptsBrawl','Valorant':'ptsValorant'}[g];
+V.clubes=V.clubes.filter(c=>c.jogo?c.jogo===g:(c[pts]||V.qualificados.some(q=>q.clube===c.id)));
+V.destaques=V.destaques.filter(meu);V.campeoes=V.campeoes.filter(meu);
+V.todasEquipas=todas;V.equipas=todas.filter(e=>e.jogo===g)}
+function escolha(){M.innerHTML=`<div class="escolha"><h1>Bem Vindo a Portugal Challenges Series</h1><p style="max-width:52ch">Somos uma organização indie que desenvolve torneios para a comunidade portuguesa de diversos jogos, qual queres explorar?</p><div>${JOGOS.map(g=>{const l=(V.logosJogos||{})[g]||'';return `<button type="button" data-jogo="${g}">${url(l)?`<img src="${l}" alt="">`:''}<span>${g}</span></button>`}).join('')}</div></div>`;
+M.querySelectorAll('[data-jogo]').forEach(b=>b.onclick=()=>{escolherJogo(b.dataset.jogo);history.replaceState(null,'','#inicio');render();scrollTo(0,0)})}
 function setup(){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 live=[...M.querySelectorAll('.kc')].map(el=>{const k={s:el.firstChild,a:calm?0:8,va:0,r:-25,vr:0,x:null};
 el.onclick=()=>{el.focus();if(!calm){k.va+=2;k.vr+=9}};el.onpointerenter=e=>{const r=el.getBoundingClientRect();if(!calm)k.va+=e.clientX<r.left+r.width/2?-2.5:2.5};
@@ -116,9 +151,11 @@ el.onpointerup=el.onpointercancel=()=>k.x=null;return k})}
 const lista=(k,n)=>()=>D[k].map(x=>[x.id,x[n]||'Sem nome']);
 const jg=()=>JOGOS.map(v=>[v,v]),eq=()=>[...lista('equipas','nome')(),['retirado','Retirado']];
 const esquema={
-destaques:['Destaques da página inicial',{titulo:'Título',texto:'Texto',imagem:['img','Imagem']}],
+destaques:['Destaques da página inicial',{titulo:'Título',jogo:['sel','Jogo',jg],texto:'Texto',imagem:['img','Imagem']}],
 torneios:['Torneios e porta-chaves',{nome:'Nome',jogo:['sel','Jogo',jg],inicio:['date','Começa'],fim:['date','Termina'],premio:'Prémio',banner:['img','Imagem do torneio'],sigla:'Sigla',forma:['sel','Forma',()=>Object.keys(S).map(v=>[v,v])],cor:['color','Cor da frente'],lado:['color','Cor dos lados'],chaveiro:['chave','Logótipo do porta-chaves']}],
-campeoes:['Campeões importantes',{nome:'Jogador ou equipa',titulo:'Título conquistado',ano:'Ano',imagem:['img','Imagem']}],
+clubes:['Base de dados de equipas',{nome:'Nome',jogo:['sel','Jogo',jg],logo:['img','Logótipo'],ptsBrawl:['number','Pontos Brawl Stars'],ptsValorant:['number','Pontos Valorant'],jogadores:['plantel','Jogadores']}],
+qualificados:['Equipas qualificadas',{torneio:['sel','Torneio',lista('torneios','nome')],clube:['sel','Equipa',lista('clubes','nome')],razao:'Razão da qualificação',lugar:'Lugar (ex.: 1.º)'}],
+campeoes:['Campeões importantes',{nome:'Jogador ou equipa',jogo:['sel','Jogo',jg],titulo:'Título conquistado',ano:'Ano',imagem:['img','Imagem']}],
 equipas:['Equipas',{nome:'Nome',jogo:['sel','Jogo',jg],logo:['img','Logótipo']}],
 jogadores:['Jogadores',{nick:'Nick',nome:'Nome',funcao:'Função',equipa:['sel','Equipa',lista('equipas','nome')],foto:['img','Foto'],pais:'Nacionalidade',nascimento:['date','Data de nascimento'],estado:['sel','Estado',()=>['Ativo','Inativo','Retirado'].map(v=>[v,v])],bio:['area','Biografia'],x:'Ligação do X (https://)',twitch:'Ligação da Twitch',youtube:'Ligação do YouTube',instagram:'Ligação do Instagram'}],
 podios:['Pódios (dão porta-chaves)',{jogador:['sel','Jogador',lista('jogadores','nick')],torneio:['sel','Torneio',lista('torneios','nome')],lugar:['sel','Lugar',()=>[['1','1.º'],['2','2.º'],['3','3.º']]]}],
@@ -134,6 +171,7 @@ function acabar(c){const w=c.width,h=c.height,p=c.getContext('2d').getImageData(
 if(x1<0)return c;const cw=x1-x0+1,ch=y1-y0+1,m=Math.round(Math.max(cw,ch)*.13);let topo=y0;while(topo<y1&&p[(topo*w+x0+(cw>>1))*4+3]<=40)topo++;
 const n=el('canvas',{width:cw,height:ch+m}),g=n.getContext('2d');g.strokeStyle='#8895a3';g.lineWidth=Math.max(3,m*.22);g.beginPath();g.arc(cw/2,m*.55,m*.4,0,7);g.moveTo(cw/2,m*.95);g.lineTo(cw/2,topo-y0+m+4);g.stroke();g.drawImage(c,x0,y0,cw,ch,0,m,cw,ch);return n}
 function campo(o,k,def){const [tipo,nome,opcs]=typeof def==='string'?['text',def]:def;let c;
+if(tipo==='plantel'){const l=Array.isArray(o[k])?o[k]:(o[k]=[]);return el('div',{className:'largo'},el('b',{textContent:nome}),...l.map((j,i)=>{const p=el('select',{ariaLabel:'Bandeira'},el('option',{value:'',textContent:'Bandeira'}),...PAISES.map(c=>[c,regioes.of(c)]).sort((a,b)=>a[1].localeCompare(b[1])).map(([v,t])=>el('option',{value:v,textContent:t})));p.value=j.pais||'';p.onchange=()=>{j.pais=p.value;mudou()};const n=el('input',{value:j.nome||'',placeholder:'Nome do jogador',oninput:()=>{j.nome=n.value;mudou()}});return el('div',{className:'jog'},p,n,el('button',{type:'button',textContent:'Tirar',onclick:()=>{l.splice(i,1);mudou();admin()}}))}),el('button',{type:'button',textContent:'Adicionar jogador',onclick:()=>{l.push({pais:'',nome:''});mudou();admin()}}))}
 if(tipo==='sel'){c=el('select',{},el('option',{value:'',textContent:'—'}),...opcs().map(([v,t])=>el('option',{value:v,textContent:t})));c.value=o[k]||''}
 else if(tipo==='img'||tipo==='chave'){c=el('input',{type:'file',accept:'image/*'});c.onchange=async()=>{if(!c.files[0])return;aviso('A carregar a imagem…');try{o[k]=await enviar(await reduzir(c.files[0],tipo==='chave'));mudou();admin()}catch(e){aviso('Não consegui carregar essa imagem. Experimenta um PNG ou JPG.')}};
 return el('label',{},nome,c,...(url(o[k]||'')?[el('img',{src:previas[o[k]]||o[k],alt:'',className:'mini'}),el('button',{type:'button',textContent:'Tirar imagem',onclick:()=>{o[k]='';mudou();admin()}})]:[]))}
@@ -144,6 +182,7 @@ function admin(){live=[];if(!gh)return entrar();
 const y=scrollY;M.innerHTML='<h1>Admin</h1>';
 M.append(el('div',{className:'barra'},el('button',{type:'button',className:'pri',textContent:'Guardar alterações',onclick:guardar}),el('button',{type:'button',textContent:'Descartar alterações',onclick:()=>{D=JSON.parse(JSON.stringify(salvo));sujo=false;render()}}),el('button',{type:'button',textContent:'Sair',onclick:()=>{sessionStorage.removeItem('gh');gh=null;render()}}),el('span',{role:'status',textContent:sujo?'Há alterações por guardar.':''})),
 el('fieldset',{},campo(D,'org','Nome da organização'),campo(D,'logo',['img','Logótipo']),campo(D,'capa',['img','Capa da página inicial']),el('label',{},'Remover fundo liso dos porta-chaves',el('input',{type:'checkbox',checked:semFundo,onchange:e=>semFundo=e.target.checked}))));
+M.append(el('fieldset',{},...JOGOS.map(g=>campo(D.logosJogos,g,['img','Logótipo de '+g]))));
 for(const [k,[titulo,campos]] of Object.entries(esquema)){const d=el('details',{open:aberta===k,className:'box'},el('summary',{textContent:`${titulo} (${D[k].length})`})),corpo=el('div',{className:'in'});d.ontoggle=()=>{if(d.open)aberta=k};
 D[k].forEach((o,n)=>corpo.append(el('fieldset',{},...Object.entries(campos).map(([c,t])=>campo(o,c,t)),el('button',{type:'button',textContent:'Apagar',onclick:e=>{if(e.target.textContent==='Apagar'){e.target.textContent='Confirmar apagar';return}D[k].splice(n,1);mudou();admin()}}))));
 corpo.append(el('button',{type:'button',textContent:'Adicionar',onclick:()=>{D[k].push({id:'x'+Date.now().toString(36),...Object.fromEntries(Object.keys(campos).map(c=>[c,'']))});aberta=k;mudou();admin()}}));d.append(corpo);M.append(d)}
@@ -156,6 +195,7 @@ async function lerDoGitHub(){const r=await api('dados.json');sha=r.sha;usar(JSON
 async function guardar(){aviso('A guardar…');try{const c=JSON.parse(JSON.stringify(D)),b=new TextEncoder().encode(JSON.stringify(c,null,1));const r=await api('dados.json',{message:'Atualizar a wiki',sha,content:btoa(Array.from(b,x=>String.fromCharCode(x)).join(''))});sha=r.content.sha;salvo=c;sujo=false;render();aviso('Guardado. O site público atualiza dentro de um ou dois minutos.')}catch(e){aviso(e===409?'Alguém guardou entretanto. Recarrega a página antes de guardar.':'Não foi possível guardar. Confirma o token e a ligação.')}}
 function entrar(){const host=location.hostname.endsWith('.github.io');const dono=el('input',{value:host?location.hostname.split('.')[0]:''}),repo=el('input',{value:host?location.pathname.split('/')[1]||location.hostname:''}),token=el('input',{type:'password'}),msg=el('p',{role:'status'});
 M.innerHTML='<h1>Admin</h1>';M.append(el('fieldset',{},el('label',{},'Utilizador do GitHub',dono),el('label',{},'Nome do repositório',repo),el('label',{},'Token de acesso',token),el('button',{type:'button',className:'pri',textContent:'Entrar',onclick:async()=>{gh={dono:dono.value.trim(),repo:repo.value.trim(),token:token.value.trim()};try{await lerDoGitHub();sessionStorage.setItem('gh',JSON.stringify(gh));render()}catch(e){gh=null;msg.textContent='Não consegui entrar. Confirma o utilizador, o repositório e o token.'}}})),msg)}
+document.querySelector('#mudar').onclick=()=>{escolherJogo('');history.replaceState(null,'','#inicio');render();scrollTo(0,0)};
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});render();
 (async()=>{try{if(gh)await lerDoGitHub();else usar(await(await fetch('dados.json',{cache:'no-store'})).json())}catch(e){gh=null;sessionStorage.removeItem('gh')}estado='ok';render()})();
 </script></body></html>
