@@ -35,7 +35,15 @@
    ]
   }
  ],
- "qualificados": [],
+ "qualificados": [
+  {
+   "id": "xmy3nx83m",
+   "torneio": "xmy3mnhbf",
+   "clube": "xmy3nuwbp",
+   "razao": "Aura",
+   "lugar": "1"
+  }
+ ],
  "torneios": [
   {
    "id": "xmy3mnhbf",
@@ -55,6 +63,13 @@
  "campeoes": [],
  "equipas": [],
  "jogadores": [],
- "podios": [],
+ "podios": [
+  {
+   "id": "xmy3nx456",
+   "jogador": "",
+   "torneio": "",
+   "lugar": ""
+  }
+ ],
  "transferencias": []
 }
