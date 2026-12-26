@@ -11,7 +11,30 @@
    "imagem": "imagens/my3ne5iv.png"
   }
  ],
- "clubes": [],
+ "clubes": [
+  {
+   "id": "xmy3nuwbp",
+   "nome": "DARKZ>M2",
+   "jogo": "Brawl Stars",
+   "logo": "imagens/my3nwa2p.jpg",
+   "ptsBrawl": "0",
+   "ptsValorant": "",
+   "jogadores": [
+    {
+     "pais": "PT",
+     "nome": "Darkz"
+    },
+    {
+     "pais": "PT",
+     "nome": "Duurte"
+    },
+    {
+     "pais": "PT",
+     "nome": "Gongas"
+    }
+   ]
+  }
+ ],
  "qualificados": [],
  "torneios": [
   {
