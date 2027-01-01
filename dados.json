@@ -31,17 +31,22 @@
     {
      "pais": "PT",
      "nome": "Gongas"
+    },
+    {
+     "pais": "PT",
+     "nome": "Guii18",
+     "funcao": "Substituto"
     }
    ]
   }
  ],
  "qualificados": [
   {
-   "id": "xmy3nx83m",
+   "id": "xmydku5l6zef",
    "torneio": "xmy3mnhbf",
    "clube": "xmy3nuwbp",
-   "razao": "Aura",
-   "lugar": "1"
+   "lugar": "",
+   "razao": ""
   }
  ],
  "torneios": [
