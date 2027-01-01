@@ -38,6 +38,63 @@
      "funcao": "Substituto"
     }
    ]
+  },
+  {
+   "id": "xmydkuzrhk3i",
+   "nome": "LOUREIRO CLB",
+   "tag": "",
+   "jogo": "Brawl Stars",
+   "logo": "imagens/mydkv5cs.png",
+   "ptsBrawl": "",
+   "ptsValorant": "",
+   "jogadores": [
+    {
+     "pais": "PT",
+     "nome": "Miguel A",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "Forgottenn",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "Espii13",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "Snowy",
+     "funcao": "Substituto"
+    }
+   ]
+  },
+  {
+   "id": "xmydkw1ttj43",
+   "nome": "ICON CAÇA FEARLESS",
+   "tag": "",
+   "jogo": "Brawl Stars",
+   "logo": "imagens/mydkw63g.jpg",
+   "ptsBrawl": "",
+   "ptsValorant": "",
+   "jogadores": [
+    {
+     "pais": "PT",
+     "nome": "Icon",
+     "funcao": ""
+    },
+    {
+     "pais": "PL",
+     "nome": "Szrekk",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "Mirage",
+     "funcao": ""
+    }
+   ]
   }
  ],
  "qualificados": [
@@ -45,6 +102,20 @@
    "id": "xmydku5l6zef",
    "torneio": "xmy3mnhbf",
    "clube": "xmy3nuwbp",
+   "lugar": "",
+   "razao": ""
+  },
+  {
+   "id": "xmydkuzrhlue",
+   "torneio": "xmy3mnhbf",
+   "clube": "xmydkuzrhk3i",
+   "lugar": "",
+   "razao": ""
+  },
+  {
+   "id": "xmydkw1ttzdf",
+   "torneio": "xmy3mnhbf",
+   "clube": "xmydkw1ttj43",
    "lugar": "",
    "razao": ""
   }
