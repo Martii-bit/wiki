@@ -93,7 +93,7 @@ if(tipo==='jogador'&&(o=achar('jogadores',id)))return pagJogador(o);
 if(tipo==='equipa'&&(o=achar('equipas',id))){const m=V.jogadores.filter(j=>j.equipa===id),best={};V.podios.forEach(p=>{if(m.some(j=>j.id===p.jogador)&&(!best[p.torneio]||p.lugar<best[p.torneio].lugar))best[p.torneio]=p});
 return `<h1>${o.nome}</h1><p>${o.jogo}</p>`+box('Porta-chaves da equipa',rail(Object.values(best)))+box('Plantel',grelha(m.map(cj),'Sem jogadores.'))}
 if(tipo==='torneio'&&(o=achar('torneios',id))){const p=V.podios.filter(p=>p.torneio===id).sort((a,b)=>a.lugar-b.lugar);
-return `${gh?'<p><button type="button" class="pri" id="editar">Editar torneio</button></p>':''}${capa(o.banner,o.nome)}<p>${[o.jogo,dia(o.inicio),o.premio].filter(Boolean).join(', ')}</p><br>`+classificacao(id)+box('Equipas qualificadas',qualificadas(id))+box('Porta-chaves do campeão',`<div class="rail">${chaveiro(o,1)}</div>`,'ouro')+box('Classificação',p.length?p.map(x=>{const j=achar('jogadores',x.jogador);return `<a class="linha" href="#jogador-${x.jogador}"><b>${x.lugar}.º ${j?j.nick:''}</b></a>`}).join(''):nada('Ainda sem resultados.'))}
+return `<p><button type="button" class="pri" id="editar">Editar torneio</button></p>${capa(o.banner,o.nome)}<p>${[o.jogo,dia(o.inicio),o.premio].filter(Boolean).join(', ')}</p><br>`+classificacao(id)+box('Equipas',qualificadas(id))+box('Porta-chaves do campeão',`<div class="rail">${chaveiro(o,1)}</div>`,'ouro')+box('Classificação',p.length?p.map(x=>{const j=achar('jogadores',x.jogador);return `<a class="linha" href="#jogador-${x.jogador}"><b>${x.lugar}.º ${j?j.nick:''}</b></a>`}).join(''):nada('Ainda sem resultados.'))}
 const paginas={leaderboard,chaveiros:prateleira,torneios:()=>`<h1>Torneios</h1>${tres()}`,campeoes:()=>box('Campeões',campeoes(),'ouro'),transferencias:()=>box('Transferências',transf()),equipas:()=>box('Equipas',grelha(V.equipas.map(ce),'Ainda não há equipas.')),jogadores:()=>box('Jogadores',grelha(V.jogadores.map(cj),'Ainda não há jogadores.'))};
 return (paginas[h]||inicio)()}
 function tabela(c,l,t){return l.length?`<div class="tw"><table><tr>${c.map(x=>`<th>${x}</th>`).join('')}</tr>${l.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`:nada(t)}
@@ -110,26 +110,28 @@ const PAISES='AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO 
 const regioes=new Intl.DisplayNames(['pt-PT'],{type:'region'});
 const bandeira=c=>PAISES.includes(c)?`<img class="band" src="https://flagcdn.com/w40/${c.toLowerCase()}.png" alt="${regioes.of(c)}" title="${regioes.of(c)}">`:'';
 const logoClube=c=>url(c.logo)?`<img class="lc" src="${c.logo}" alt="">`:'';
-function qualificadas(id){const q=V.qualificados.filter(q=>q.torneio===id&&achar('clubes',q.clube));return q.length?`<div class="equipas in">${q.map(q=>{const c=achar('clubes',q.clube);return `<article class="eq"><header>${logoClube(c)}<strong>${c.nome}</strong><span class="ok">Qualificada</span></header>${q.razao||q.lugar?`<p class="razao"><span>${q.razao||''}</span>${q.lugar?`<b class="lugar l1">${q.lugar}</b>`:''}</p>`:''}<ul>${(Array.isArray(c.jogadores)?c.jogadores:[]).map(j=>`<li>${bandeira(j.pais)} ${j.nome}${j.funcao?`<small> ${j.funcao}</small>`:''}</li>`).join('')}</ul></article>`}).join('')}</div>`:nada('Ainda não há equipas qualificadas.')}
+function qualificadas(id){const q=V.qualificados.filter(q=>q.torneio===id&&achar('clubes',q.clube));return q.length?`<div class="equipas in">${q.map(q=>{const c=achar('clubes',q.clube);return `<article class="eq"><header>${logoClube(c)}<strong>${c.nome}</strong></header>${q.razao||q.lugar?`<p class="razao"><span>${q.razao||''}</span>${q.lugar?`<b class="lugar l1">${q.lugar}</b>`:''}</p>`:''}<ul>${(Array.isArray(c.jogadores)?c.jogadores:[]).map(j=>`<li>${bandeira(j.pais)} ${j.nome}${j.funcao?`<small> ${j.funcao}</small>`:''}</li>`).join('')}</ul></article>`}).join('')}</div>`:nada('Ainda não há equipas. Carrega em Editar torneio para as adicionar.')}
 function classificacao(id){const q=V.qualificados.filter(q=>q.torneio===id&&q.lugar&&achar('clubes',q.clube));if(!q.length)return '';
 const g={};q.forEach(x=>(g[x.lugar]=g[x.lugar]||[]).push(achar('clubes',x.clube)));
 return box('Classificação das equipas',`<div class="tw"><table><tr><th>Lugar</th><th>Equipa</th></tr>${Object.keys(g).sort((a,b)=>(parseInt(a)||999)-(parseInt(b)||999)).map(l=>`<tr><td><span class="lugar ${['1','2','3'].includes(String(parseInt(l)))?'l'+parseInt(l):''}">${l}</span></td><td>${g[l].map(c=>`<div>${logoClube(c)} ${c.nome}</div>`).join('')}</td></tr>`).join('')}</table></div>`)}
 let editar='';
 const refazer=()=>editar?editor():admin();
 const novoId=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const abertos=new Set();let voltar='';
+function detalhes(c){const d=el('details',{className:'largo',open:abertos.has(c.id)},el('summary',{textContent:'Logótipo e jogadores'}),campo(c,'nome','Nome da equipa'),campo(c,'logo',['img','Logótipo']),campo(c,'jogadores',['plantel','Jogadores']));d.ontoggle=()=>d.open?abertos.add(c.id):abertos.delete(c.id);return d}
 function editor(){live=[];const t=D.torneios.find(t=>t.id===editar),y=scrollY;if(!t){editar='';return render()}
 const bt=(txt,fn,c='')=>el('button',{type:'button',className:c,textContent:txt,onclick:fn});
 M.innerHTML='';M.append(el('h1',{textContent:'Editar: '+(t.nome||'Torneio')}),el('div',{className:'barra'},bt('Guardar alterações',guardar,'pri'),bt('Fechar sem guardar',()=>{D=JSON.parse(JSON.stringify(salvo));sujo=false;editar='';render()}),bt('Voltar ao torneio',()=>{editar='';render()}),el('span',{role:'status',textContent:sujo?'Há alterações por guardar.':''})));
 const base=D.clubes.filter(c=>!c.jogo||c.jogo===t.jogo),norm=v=>(v||'').trim().toLowerCase();
-const nome=el('input',{placeholder:'Escreve o nome da equipa e carrega em Enter',ariaLabel:'Nome da equipa'});nome.setAttribute('list','clubes-bd');
-const juntar=()=>{const v=norm(nome.value);if(!v)return;const c=base.find(c=>norm(c.nome)===v)||base.find(c=>norm(c.tag)===v);
-if(!c)return aviso(`"${nome.value}" não está na base de dados. Cria-a primeiro em Admin > Base de dados de equipas.`);
+const nome=el('input',{placeholder:'Nome de qualquer equipa + Enter',ariaLabel:'Nome da equipa'});nome.setAttribute('list','clubes-bd');
+const juntar=()=>{const v=norm(nome.value);if(!v)return;let c=base.find(c=>norm(c.nome)===v)||base.find(c=>norm(c.tag)===v);
+if(!c){c={id:novoId(),nome:nome.value.trim(),tag:'',jogo:t.jogo,logo:'',ptsBrawl:'',ptsValorant:'',jogadores:[]};D.clubes.push(c);abertos.add(c.id)}
 if(D.qualificados.some(q=>q.torneio===t.id&&q.clube===c.id))return aviso('Essa equipa já está no torneio.');
 D.qualificados.push({id:novoId(),torneio:t.id,clube:c.id,lugar:'',razao:''});mudou();editor();M.querySelector('[list]').focus()};
 nome.onkeydown=e=>{if(e.key==='Enter')juntar()};
 M.append(el('div',{className:'barra jog'},nome,bt('Adicionar',juntar,'pri')),el('datalist',{id:'clubes-bd'},...base.map(c=>el('option',{value:c.nome}))));
 D.qualificados.filter(q=>q.torneio===t.id).forEach(q=>{const c=D.clubes.find(c=>c.id===q.clube);if(!c)return;const l=previas[c.logo]||url(c.logo||'');
-M.append(el('fieldset',{},el('div',{},...(l?[el('img',{src:l,alt:'',className:'lc'}),' ']:[]),el('b',{textContent:c.nome}),el('div',{className:'vazio',textContent:(c.jogadores||[]).map(j=>j.nome).filter(Boolean).join(', ')})),campo(q,'lugar','Lugar (1 = vencedor)'),campo(q,'razao','Razão da qualificação'),bt('Tirar',()=>{D.qualificados.splice(D.qualificados.indexOf(q),1);mudou();editor()})))});
+M.append(el('fieldset',{},el('div',{},...(l?[el('img',{src:l,alt:'',className:'lc'}),' ']:[]),el('b',{textContent:c.nome}),el('div',{className:'vazio',textContent:(c.jogadores||[]).map(j=>j.nome).filter(Boolean).join(', ')})),campo(q,'lugar','Lugar (1 = vencedor)'),campo(q,'razao','Nota (opcional)'),bt('Tirar',()=>{D.qualificados.splice(D.qualificados.indexOf(q),1);mudou();editor()}),detalhes(c)))});
 scrollTo(0,y)}
 function leaderboard(){return '<h1>Leaderboard</h1><div class="cols">'+[['Brawl Stars','ptsBrawl'],['Valorant','ptsValorant']].filter(x=>x[0]===atual).map(([jogo,k])=>{const l=V.clubes.filter(c=>c[k]!==''&&c[k]!=null).sort((a,b)=>b[k]-a[k]);return `<div>${box(jogo,l.length?`<div class="tw"><table><tr><th>#</th><th>Equipa</th><th>Pontos</th></tr>${l.map(c=>{const n=l.findIndex(x=>+x[k]===+c[k])+1;return `<tr><td><span class="${n<4?'lugar l'+n:''}">${n}</span></td><td>${logoClube(c)} ${c.nome}</td><td><b>${+c[k]||0}</b></td></tr>`}).join('')}</table></div>`:nada('Ainda não há pontos.'))}</div>`}).join('')+'</div>'}
 function render(){V=JSON.parse(JSON.stringify(D),(k,v)=>typeof v==='string'?(previas[v]||esc(v)):v);const h=location.hash.slice(1);
@@ -144,7 +146,7 @@ escolherJogo(g);filtrar(g);
 document.querySelector('nav a[href="#leaderboard"]').hidden=g==='Fortnite';
 document.querySelector('#mudar').textContent=g+' (mudar)';
 if(editar&&gh&&h==='torneio-'+editar)return editor();
-M.innerHTML=pagina(h);setup();const b=M.querySelector('#editar');if(b)b.onclick=()=>{editar=h.slice(8);editor();scrollTo(0,0)}}
+M.innerHTML=pagina(h);setup();const b=M.querySelector('#editar');if(b)b.onclick=()=>{if(!gh){voltar=h;location.hash='admin';return}editar=h.slice(8);editor();scrollTo(0,0)}}
 let atual='';try{atual=sessionStorage.getItem('jogo')||''}catch(e){}
 function escolherJogo(g){atual=g;try{sessionStorage.setItem('jogo',g)}catch(e){}}
 function jogoDe(h){const i=h.indexOf('-'),t=h.slice(0,i),id=h.slice(i+1);
@@ -176,7 +178,7 @@ const esquema={
 destaques:['Destaques da página inicial',{titulo:'Título',jogo:['sel','Jogo',jg],texto:'Texto',imagem:['img','Imagem']}],
 torneios:['Torneios e porta-chaves',{nome:'Nome',jogo:['sel','Jogo',jg],inicio:['date','Começa'],fim:['date','Termina'],premio:'Prémio',banner:['img','Imagem do torneio'],sigla:'Sigla',forma:['sel','Forma',()=>Object.keys(S).map(v=>[v,v])],cor:['color','Cor da frente'],lado:['color','Cor dos lados'],chaveiro:['chave','Logótipo do porta-chaves']}],
 clubes:['Base de dados de equipas',{nome:'Nome',jogo:['sel','Jogo',jg],logo:['img','Logótipo'],tag:'Sigla',ptsBrawl:['number','Pontos Brawl Stars'],ptsValorant:['number','Pontos Valorant'],jogadores:['plantel','Jogadores']}],
-qualificados:['Equipas qualificadas',{torneio:['sel','Torneio',lista('torneios','nome')],clube:['sel','Equipa',lista('clubes','nome')],razao:'Razão da qualificação',lugar:'Lugar (ex.: 1 ou 5-6)'}],
+qualificados:['Equipas nos torneios',{torneio:['sel','Torneio',lista('torneios','nome')],clube:['sel','Equipa',lista('clubes','nome')],razao:'Nota',lugar:'Lugar (ex.: 1 ou 5-6)'}],
 campeoes:['Campeões importantes',{nome:'Jogador ou equipa',jogo:['sel','Jogo',jg],titulo:'Título conquistado',ano:'Ano',imagem:['img','Imagem']}],
 equipas:['Equipas',{nome:'Nome',jogo:['sel','Jogo',jg],logo:['img','Logótipo']}],
 jogadores:['Jogadores',{nick:'Nick',nome:'Nome',funcao:'Função',equipa:['sel','Equipa',lista('equipas','nome')],foto:['img','Foto'],pais:'Nacionalidade',nascimento:['date','Data de nascimento'],estado:['sel','Estado',()=>['Ativo','Inativo','Retirado'].map(v=>[v,v])],bio:['area','Biografia'],x:'Ligação do X (https://)',twitch:'Ligação da Twitch',youtube:'Ligação do YouTube',instagram:'Ligação do Instagram'}],
@@ -216,7 +218,7 @@ function usar(d){D={...vazio(),...d};salvo=JSON.parse(JSON.stringify(D))}
 async function lerDoGitHub(){const r=await api('dados.json');sha=r.sha;usar(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\s/g,'')),c=>c.charCodeAt(0)))))}
 async function guardar(){aviso('A guardar…');try{const c=JSON.parse(JSON.stringify(D)),b=new TextEncoder().encode(JSON.stringify(c,null,1));const r=await api('dados.json',{message:'Atualizar a wiki',sha,content:btoa(Array.from(b,x=>String.fromCharCode(x)).join(''))});sha=r.content.sha;salvo=c;sujo=false;render();aviso('Guardado. O site público atualiza dentro de um ou dois minutos.')}catch(e){aviso(e===409?'Alguém guardou entretanto. Recarrega a página antes de guardar.':'Não foi possível guardar. Confirma o token e a ligação.')}}
 function entrar(){const host=location.hostname.endsWith('.github.io');const dono=el('input',{value:host?location.hostname.split('.')[0]:''}),repo=el('input',{value:host?location.pathname.split('/')[1]||location.hostname:''}),token=el('input',{type:'password'}),msg=el('p',{role:'status'});
-M.innerHTML='<h1>Admin</h1>';M.append(el('fieldset',{},el('label',{},'Utilizador do GitHub',dono),el('label',{},'Nome do repositório',repo),el('label',{},'Token de acesso',token),el('button',{type:'button',className:'pri',textContent:'Entrar',onclick:async()=>{gh={dono:dono.value.trim(),repo:repo.value.trim(),token:token.value.trim()};try{await lerDoGitHub();sessionStorage.setItem('gh',JSON.stringify(gh));render()}catch(e){gh=null;msg.textContent='Não consegui entrar. Confirma o utilizador, o repositório e o token.'}}})),msg)}
+M.innerHTML='<h1>Admin</h1>';M.append(el('fieldset',{},el('label',{},'Utilizador do GitHub',dono),el('label',{},'Nome do repositório',repo),el('label',{},'Token de acesso',token),el('button',{type:'button',className:'pri',textContent:'Entrar',onclick:async()=>{gh={dono:dono.value.trim(),repo:repo.value.trim(),token:token.value.trim()};try{await lerDoGitHub();sessionStorage.setItem('gh',JSON.stringify(gh));if(voltar){location.hash=voltar;voltar=''}else render()}catch(e){gh=null;msg.textContent='Não consegui entrar. Confirma o utilizador, o repositório e o token.'}}})),msg)}
 document.querySelector('#mudar').onclick=()=>{escolherJogo('');history.replaceState(null,'','#inicio');render();scrollTo(0,0)};
 addEventListener('hashchange',()=>{editar='';render();scrollTo(0,0)});render();
 (async()=>{try{if(gh)await lerDoGitHub();else usar(await(await fetch('dados.json',{cache:'no-store'})).json())}catch(e){gh=null;sessionStorage.removeItem('gh')}estado='ok';render()})();
