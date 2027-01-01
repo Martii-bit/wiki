@@ -2,7 +2,11 @@
  "org": "PORTUGAL CHALLENGES SERIES",
  "logo": "imagens/my3nfqag.png",
  "capa": "",
- "logosJogos": {},
+ "logosJogos": {
+  "Brawl Stars": "imagens/mydl6x3u.png",
+  "Valorant": "imagens/mydl78uk.png",
+  "Fortnite": "imagens/mydl8hjj.png"
+ },
  "destaques": [
   {
    "id": "xmy3ndym3",
@@ -323,8 +327,8 @@
   {
    "id": "xmy3nx456",
    "jogador": "",
-   "torneio": "",
-   "lugar": ""
+   "torneio": "xmy3mnhbf",
+   "lugar": "1"
   }
  ],
  "transferencias": []
