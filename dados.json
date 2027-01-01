@@ -95,6 +95,151 @@
      "funcao": ""
     }
    ]
+  },
+  {
+   "id": "xmydkwtmevnb",
+   "nome": "RUFFS FOR THE WIN",
+   "tag": "",
+   "jogo": "Brawl Stars",
+   "logo": "imagens/mydkx9o2.png",
+   "ptsBrawl": "",
+   "ptsValorant": "",
+   "jogadores": [
+    {
+     "pais": "PT",
+     "nome": "Andrade",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "FELIZ TRISTE",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "GusGha",
+     "funcao": ""
+    }
+   ]
+  },
+  {
+   "id": "xmydkwws8auy",
+   "nome": "WILD CREW",
+   "tag": "",
+   "jogo": "Brawl Stars",
+   "logo": "imagens/mydkxbsv.png",
+   "ptsBrawl": "",
+   "ptsValorant": "",
+   "jogadores": [
+    {
+     "pais": "PT",
+     "nome": "Note",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "Reis",
+     "funcao": ""
+    },
+    {
+     "pais": "FR",
+     "nome": "Shawry",
+     "funcao": ""
+    }
+   ]
+  },
+  {
+   "id": "xmydkx0ume2p",
+   "nome": "PAM OVO",
+   "tag": "",
+   "jogo": "Brawl Stars",
+   "logo": "imagens/mydkxe1j.png",
+   "ptsBrawl": "",
+   "ptsValorant": "",
+   "jogadores": [
+    {
+     "pais": "PT",
+     "nome": "LeooN",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "Dixty",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "DiogoBS",
+     "funcao": ""
+    },
+    {
+     "pais": "IT",
+     "nome": "Matte",
+     "funcao": "Substituto"
+    }
+   ]
+  },
+  {
+   "id": "xmydkx48erv8",
+   "nome": "REQUIEM DIVISION",
+   "tag": "",
+   "jogo": "Brawl Stars",
+   "logo": "imagens/mydkxp9m.png",
+   "ptsBrawl": "",
+   "ptsValorant": "",
+   "jogadores": [
+    {
+     "pais": "PT",
+     "nome": "Fonix",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "Martvsena",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "Kynn",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "Noxxy",
+     "funcao": "Substituto"
+    }
+   ]
+  },
+  {
+   "id": "xmydkx6qnocu",
+   "nome": "F/A PAPO RETO",
+   "tag": "",
+   "jogo": "Brawl Stars",
+   "logo": "imagens/mydkxzl0.png",
+   "ptsBrawl": "",
+   "ptsValorant": "",
+   "jogadores": [
+    {
+     "pais": "PT",
+     "nome": "Nini",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "Rapa",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "Gaspar",
+     "funcao": ""
+    },
+    {
+     "pais": "PT",
+     "nome": "Ductyz",
+     "funcao": "Substituto"
+    }
+   ]
   }
  ],
  "qualificados": [
@@ -116,6 +261,41 @@
    "id": "xmydkw1ttzdf",
    "torneio": "xmy3mnhbf",
    "clube": "xmydkw1ttj43",
+   "lugar": "",
+   "razao": ""
+  },
+  {
+   "id": "xmydkwtme7lo",
+   "torneio": "xmy3mnhbf",
+   "clube": "xmydkwtmevnb",
+   "lugar": "",
+   "razao": ""
+  },
+  {
+   "id": "xmydkwws8ocv",
+   "torneio": "xmy3mnhbf",
+   "clube": "xmydkwws8auy",
+   "lugar": "",
+   "razao": ""
+  },
+  {
+   "id": "xmydkx0umc3g",
+   "torneio": "xmy3mnhbf",
+   "clube": "xmydkx0ume2p",
+   "lugar": "",
+   "razao": ""
+  },
+  {
+   "id": "xmydkx48ejti",
+   "torneio": "xmy3mnhbf",
+   "clube": "xmydkx48erv8",
+   "lugar": "",
+   "razao": ""
+  },
+  {
+   "id": "xmydkx6qn7y6",
+   "torneio": "xmy3mnhbf",
+   "clube": "xmydkx6qnocu",
    "lugar": "",
    "razao": ""
   }
