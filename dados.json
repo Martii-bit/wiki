@@ -317,7 +317,43 @@
    "cor": "#b0f6fa",
    "lado": "#6ce7f9",
    "banner": "imagens/my3n9qfk.png",
-   "chaveiro": "imagens/my3n9ugf.png"
+   "chaveiro": "imagens/my3n9ugf.png",
+   "blocos": [
+    {
+     "id": "eq",
+     "tipo": "equipas"
+    },
+    {
+     "id": "pc",
+     "tipo": "chaveiro"
+    },
+    {
+     "id": "xmydlaxoawkb",
+     "tipo": "bracket",
+     "n": 8,
+     "jogos": {
+      "0-0": {
+       "a": "LOUREIRO CLB",
+       "b": "ICON CAÇA FEARLESS"
+      },
+      "0-1": {
+       "a": "RUFFS FOR THE WIN",
+       "b": "WILD CREW"
+      },
+      "0-2": {
+       "a": "DARKZ>M2",
+       "b": "PAM OVO"
+      },
+      "0-3": {
+       "a": "REQUIEM DIVISION",
+       "b": "F/A PAPO RETO"
+      },
+      "1-0": {},
+      "1-1": {},
+      "2-0": {}
+     }
+    }
+   ]
   }
  ],
  "campeoes": [],
